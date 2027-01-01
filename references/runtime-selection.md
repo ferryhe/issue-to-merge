@@ -6,6 +6,11 @@ save a choice.
 
 ## First-use choice
 
+Also check [scratch storage](scratch-storage.md) independently of runtime
+selection. Ask where temporary files should go if no choice exists, including
+when the customer already has a runtime configuration. Keep these settings
+separate and do not change an active task.
+
 If resolve returns setup_required, ask once in the user's language and show a short
 table:
 
