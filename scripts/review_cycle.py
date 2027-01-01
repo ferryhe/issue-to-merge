@@ -437,6 +437,10 @@ def add_quick_fix_args(parser: argparse.ArgumentParser) -> None:
 
 
 def cmd_init(args: argparse.Namespace) -> dict[str, Any]:
+    try:
+        runtime_config.require_issue_python()
+    except runtime_config.ConfigError as exc:
+        fail(str(exc))
     path = state_path(args)
     if path.exists():
         fail(f"refusing to overwrite existing state file: {path}")

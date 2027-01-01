@@ -91,6 +91,14 @@ class RuntimeOnboardingTests(unittest.TestCase):
         }
         return capabilities
 
+    def test_preflight_rejects_unsupported_python_before_creating_state(self) -> None:
+        for version in ((3, 12), (3, 15)):
+            with self.subTest(version=version), patch("sys.version_info", version):
+                with self.assertRaisesRegex(runtime_config.ConfigError, "Python 3.13 or 3.14"):
+                    runtime_config.preflight(self.selection, None, None, self.directory / "host.json")
+                self.assertFalse(self.selection.exists())
+                self.assertEqual("setup_required", runtime_config.resolve_selection(self.selection)["status"])
+
     def test_first_use_requires_selection(self) -> None:
         result = runtime_config.resolve_selection(self.selection)
         self.assertEqual("setup_required", result["status"])

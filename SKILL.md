@@ -6,6 +6,17 @@ license: MIT
 
 # Issue to Merge
 
+## Skill interpreter
+
+For new tasks reuse an existing Python 3.14 (preferred) or 3.13 interpreter.
+The helpers use only the standard library. If needed, create a separate
+environment as described in the README. Never replace an environment in use.
+Verify the version and pass the absolute executable path to the manager
+and children. Use it
+for all skill commands shown as `python`, even when running from another
+checkout. Preserve the target project's interpreter, dependencies, test
+commands and the interpreter assignments of tasks already in progress.
+
 ## Delivery modes
 
 Default to **full**. Select **quick** only when the user asks for `quick mode`; for example, `$issue-to-merge quick mode: #123, #124`. Record the mode with `init --mode full|quick` and pass it to each Issue manager before dispatch.

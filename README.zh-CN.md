@@ -8,9 +8,13 @@
 
 将包含 `SKILL.md` 的完整目录安装到当前运行时的技能目录。Codex 可以用 `$skill-installer` 从本仓库安装。
 
+技能脚本只用标准库，优先复用已有的 Python 3.14，也支持 3.13。执行技能命令时，用所选解释器的绝对路径替换示例中的 `python`。目标项目的测试继续使用项目自己的环境。
+
+如需独立环境，可在技能目录执行 `uv sync --locked` 创建 Python 3.14 环境。另建 3.13 环境时，将 `UV_PROJECT_ENVIRONMENT` 设为另一个未使用的目录，再执行 `uv sync --locked --python 3.13`。请勿替换运行中任务正在使用的环境。
+
 安装时，在技能目录运行 `python scripts/scratch.py setup`，按提示选择本机临时文件目录。若安装器只复制文件，技能会在首次使用时询问。此后复用已保存的选择。更改位置、隔离各轮测试及保留证据的方法见[临时文件管理](references/scratch-storage.md)。
 
-- Python 3.10+、Git、已登录的 GitHub 集成或 `gh`。
+- Python 3.13 或 3.14、Git、已登录的 GitHub 集成或 `gh`。
 - 目标仓库的测试命令，以及本次 Issue 的提交、PR、合并和清理授权。
 - 选择 TypeSafe Judge 路由时，需要环境变量 `TYPESAFE_API_KEY` 并启用每轮评估；不要把密钥写入提示词或仓库。
 
