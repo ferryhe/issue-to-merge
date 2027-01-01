@@ -321,6 +321,7 @@ def select_runtime(
     config_path: str | Path | None = None,
     capabilities_path: str | Path | None = None,
 ) -> dict[str, Any]:
+    require_issue_python()
     current_preview: dict[str, Any] | None = None
     if strategy == "current":
         if config_path is not None:
@@ -616,7 +617,7 @@ def validate_capabilities(config: dict[str, Any], capabilities: dict[str, Any]) 
 
 
 def require_issue_python() -> None:
-    # Check new dispatches only. Existing snapshots and running tasks stay readable.
+    # Check setup and new tasks only. Existing snapshots and running tasks stay readable.
     if sys.version_info[:2] not in {(3, 13), (3, 14)}:
         raise ConfigError("Issue helpers require Python 3.13 or 3.14 for new tasks")
 
@@ -638,6 +639,7 @@ def preflight(
     host_validation = validate_capabilities(effective_config, capabilities)
     return {
         "snapshot_schema_version": SNAPSHOT_SCHEMA_VERSION,
+        "skill_python": f"{sys.version_info.major}.{sys.version_info.minor}",
         "status": "ready",
         "created_at": now_utc(),
         "runtime": resolved["runtime"],

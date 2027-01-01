@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "scratch.py"
@@ -27,6 +28,20 @@ class ScratchTests(unittest.TestCase):
         self.assertEqual(result.returncode, code, result.stderr)
         self.assertEqual("Where should Issue temporary files go?" in result.stderr, prompt)
         return result.stdout.strip()
+
+    def test_unsupported_python_can_reuse_but_not_create_scratch_settings_or_tasks(self):
+        with patch.object(sys, "path", [str(SCRIPT.parent), *sys.path]):
+            import scratch
+
+        with patch.dict(os.environ, self.env), patch("sys.version_info", (3, 11)):
+            with self.assertRaisesRegex(scratch.ConfigError, "Python 3.13 or 3.14"):
+                scratch.setup(str(self.root))
+            self.assertFalse(self.root.exists())
+            self.cli("setup", "--root", self.root)
+            self.assertEqual(scratch.setup(None), self.root)
+            with self.assertRaisesRegex(scratch.ConfigError, "Python 3.13 or 3.14"):
+                scratch.new_task("team/repo", 17)
+            self.assertFalse((self.root / "team").exists())
 
     def test_interactive_setup_asks_once_and_reuses_choice(self):
         chosen = self.cli("setup", answer=f"{self.root}\n", prompt=True)

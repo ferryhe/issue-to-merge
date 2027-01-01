@@ -9,7 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from runtime_config import ConfigError, read_json, write_json
+from runtime_config import ConfigError, read_json, require_issue_python, write_json
 
 
 def settings_file() -> Path:
@@ -38,6 +38,7 @@ def setup(root: str | None) -> Path:
     config = settings_file()
     if root is None and config.exists():
         return directory(read_json(config, "scratch settings").get("root"))
+    require_issue_python()
     if root is None:
         print("Where should Issue temporary files go? Enter an absolute directory:", file=sys.stderr)
         root = input()
@@ -51,6 +52,7 @@ def setup(root: str | None) -> Path:
 
 
 def new_task(repo: str, issue: int) -> Path:
+    require_issue_python()
     if not settings_file().exists() and not sys.stdin.isatty():
         raise ConfigError("run scratch.py setup to choose a scratch directory first")
     root = setup(None)
