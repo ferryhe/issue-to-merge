@@ -91,6 +91,16 @@ class RuntimeOnboardingTests(unittest.TestCase):
         }
         return capabilities
 
+    def test_onboarding_rejects_unsupported_python_before_creating_state(self) -> None:
+        for version in ((3, 12), (3, 15)):
+            with self.subTest(version=version), patch("sys.version_info", version):
+                with self.assertRaisesRegex(runtime_config.ConfigError, "Python 3.13 or 3.14"):
+                    runtime_config.select_runtime(self.selection, "codex", "tiered", self.preset)
+                with self.assertRaisesRegex(runtime_config.ConfigError, "Python 3.13 or 3.14"):
+                    runtime_config.preflight(self.selection, None, None, self.directory / "host.json")
+                self.assertFalse(self.selection.exists())
+                self.assertEqual("setup_required", runtime_config.resolve_selection(self.selection)["status"])
+
     def test_first_use_requires_selection(self) -> None:
         result = runtime_config.resolve_selection(self.selection)
         self.assertEqual("setup_required", result["status"])
@@ -493,6 +503,7 @@ class RuntimeOnboardingTests(unittest.TestCase):
         )
         snapshot = runtime_config.preflight(self.selection, None, None, path)
         self.assertEqual("ready", snapshot["status"])
+        self.assertIn(snapshot["skill_python"], ("3.13", "3.14"))
         self.assertEqual(
             ("manager-current", "provider-a", "manager-model"),
             (
@@ -579,6 +590,18 @@ class StrictLifecycleTests(unittest.TestCase):
             "worker_model": "gpt-5.6-sol",
             "worker_reasoning": "high",
         }
+
+    def test_unsupported_python_only_resumes_pre_upgrade_dispatch(self) -> None:
+        legacy = self.snapshot.read_text(encoding="utf-8")
+        current = dict(json.loads(legacy), skill_python="3.14")
+        self.snapshot.write_text(json.dumps(current), encoding="utf-8")
+        with patch("sys.version_info", (3, 11)):
+            with self.assertRaisesRegex(SystemExit, "Python 3.13 or 3.14"):
+                self.init()
+            self.assertFalse(self.state.exists())
+            self.snapshot.write_text(legacy, encoding="utf-8")
+            self.init()
+            self.assertEqual(review_cycle.load_state(self.state)["stage"], "assessment")
 
     def test_manager_route_and_frozen_snapshot_are_enforced(self) -> None:
         with self.assertRaisesRegex(SystemExit, "manager route"):

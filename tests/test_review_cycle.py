@@ -69,6 +69,16 @@ class ReviewCycleTests(unittest.TestCase):
             )
         )
 
+    def test_unsupported_python_blocks_new_init_but_reads_existing_state(self) -> None:
+        other = self.state_file.with_name("new.json")
+        with patch("sys.version_info", (3, 11)):
+            with self.assertRaisesRegex(SystemExit, "Python 3.13 or 3.14"):
+                review_cycle.cmd_init(
+                    args(other, issue="#43", branch="agent/issue-43", manager_id="manager-2")
+                )
+            self.assertFalse(other.exists())
+            self.assertEqual(review_cycle.load_state(self.state_file)["stage"], "worker_selection")
+
     def test_init_starts_in_worker_selection_stage(self) -> None:
         state = self.load()
         self.assertEqual(state["stage"], "worker_selection")

@@ -444,6 +444,12 @@ def cmd_init(args: argparse.Namespace) -> dict[str, Any]:
     branch = require_text(args.branch, "branch")
     manager_id = require_text(args.manager_id, "manager-id")
     runtime_snapshot = load_runtime_snapshot(getattr(args, "runtime_snapshot", None))
+    # A validated snapshot without skill_python predates the upgrade and may already be dispatched.
+    if runtime_snapshot is None or "skill_python" in runtime_snapshot:
+        try:
+            runtime_config.require_issue_python()
+        except runtime_config.ConfigError as exc:
+            fail(str(exc))
     if runtime_snapshot and runtime_snapshot["effective_config"]["policy"]["strict_lifecycle"]:
         expected_manager = runtime_snapshot["effective_config"]["roles"]["manager"]
         manager_profile = require_text(getattr(args, "manager_profile", None), "manager-profile")

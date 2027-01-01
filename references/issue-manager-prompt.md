@@ -14,6 +14,7 @@ Read references/copilot.md and initialize the assigned Copilot policy with `--co
 When the assigned Delivery mode is quick, first read references/quick-mode.md and initialize state with `--mode quick`. Its local-review rules replace the full-mode local loop and final-PASS rules below and in runtime adapters. Both modes request Copilot at most once during initial PR publication; later fixes/pushes never re-request it or open another feedback window. Keep every shared scope, route, TypeSafe/Judge, test, check, and merge/cleanup gate. Pass the mode and applicable concrete failure fixtures to children; record impact evidence for every fix.
 
 Assigned environment:
+- Skill Python (3.13 or 3.14): <ABSOLUTE_SKILL_PYTHON_EXECUTABLE>
 - Delivery mode: <FULL_OR_QUICK>
 - Copilot policy: <AUTO_OR_OFF>
 - Evidence directory: <ABSOLUTE_ISSUE_EVIDENCE_DIRECTORY_OUTSIDE_CHECKOUT>
@@ -100,7 +101,7 @@ TypeSafe-only commands below apply only when the frozen strict Judge provider is
 
 ## State-script command sequence
 
-Use the same absolute script and state-file paths throughout the Issue:
+Use the assigned absolute skill Python executable in place of `python` for the skill commands below. Pass it on to children invoking skill helpers. Keep project test commands in the target project's own environment. Use the same absolute script and state-file paths throughout the Issue.
 
 ```text
 python <RUNTIME_SCRIPT> preflight --selection <EXTERNAL_SELECTION> --capabilities <HOST_CAPABILITIES> --output <RUNTIME_SNAPSHOT>

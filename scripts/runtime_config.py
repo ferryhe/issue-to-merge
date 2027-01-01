@@ -7,6 +7,7 @@ import argparse
 import copy
 import json
 import os
+import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -320,6 +321,7 @@ def select_runtime(
     config_path: str | Path | None = None,
     capabilities_path: str | Path | None = None,
 ) -> dict[str, Any]:
+    require_issue_python()
     current_preview: dict[str, Any] | None = None
     if strategy == "current":
         if config_path is not None:
@@ -614,12 +616,19 @@ def validate_capabilities(config: dict[str, Any], capabilities: dict[str, Any]) 
     }
 
 
+def require_issue_python() -> None:
+    # Check setup and new tasks only. Existing snapshots and running tasks stay readable.
+    if sys.version_info[:2] not in {(3, 13), (3, 14)}:
+        raise ConfigError("Issue helpers require Python 3.13 or 3.14 for new tasks")
+
+
 def preflight(
     selection_path: str | Path | None,
     explicit_config_path: str | Path | None,
     override_path: str | Path | None,
     capabilities_path: str | Path,
 ) -> dict[str, Any]:
+    require_issue_python()
     resolved = resolve_selection(selection_path, explicit_config_path, override_path)
     if resolved["status"] != "resolved":
         return resolved
@@ -630,6 +639,7 @@ def preflight(
     host_validation = validate_capabilities(effective_config, capabilities)
     return {
         "snapshot_schema_version": SNAPSHOT_SCHEMA_VERSION,
+        "skill_python": f"{sys.version_info.major}.{sys.version_info.minor}",
         "status": "ready",
         "created_at": now_utc(),
         "runtime": resolved["runtime"],
@@ -822,7 +832,7 @@ def main() -> int:
                 raise ConfigError("--output requires an object result")
             write_json(output, result)
         else:
-            json.dump(result, __import__("sys").stdout, ensure_ascii=False, indent=2, sort_keys=True)
+            json.dump(result, sys.stdout, ensure_ascii=False, indent=2, sort_keys=True)
             print()
     except ConfigError as exc:
         raise SystemExit(f"runtime configuration error: {exc}") from exc

@@ -8,9 +8,13 @@ Take named GitHub Issues through implementation, review, PR, merge, and cleanup.
 
 Install the complete directory containing `SKILL.md` into your runtime's skill directory. In Codex, `$skill-installer` can install this repository.
 
+The helpers only need the standard library. Reuse an existing Python 3.14 (preferred) or 3.13 interpreter. Use its absolute path in place of `python` for skill commands. Keep project tests in the project's own environment.
+
+If needed, run `uv sync --locked` in the skill directory to create a dedicated Python 3.14 environment. For a separate 3.13 environment, set `UV_PROJECT_ENVIRONMENT` to a different, unused path and run `uv sync --locked --python 3.13`. Never replace an environment used by running tasks.
+
 Run `python scripts/scratch.py setup` from the installed directory to choose where temporary files go. It asks once per device. For copy-only installs, the skill asks on first use. See [scratch storage](references/scratch-storage.md) for changing the location, isolating runs and preserving evidence.
 
-- Python 3.10+, Git, and an authenticated GitHub integration or `gh`.
+- Python 3.13 or 3.14, Git, and an authenticated GitHub integration or `gh`.
 - The target repository's test commands and authorization for the Issue's commits, PR, merge, and cleanup.
 - Selecting the TypeSafe Judge route requires `TYPESAFE_API_KEY` and enables its per-review assessments. Keep credentials out of prompts and repositories.
 
