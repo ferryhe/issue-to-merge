@@ -50,6 +50,11 @@ Keep detailed evidence in internal reports and the state record. For every user-
 
 The root controller owns only the ordered queue and cross-Issue coordination:
 
+During installation, follow [scratch storage setup](references/scratch-storage.md).
+If installation only copied files, ask for the temporary directory on first
+use before dispatch. Reuse an existing choice without prompting. This applies
+to new full and quick tasks on all runtimes. Keep existing assignments intact.
+
 Before any Issue branch, task, or state file is created, follow
 [references/runtime-selection.md](references/runtime-selection.md). On first use,
 show current settings, the concrete tiered Codex preset, and custom configuration;
@@ -70,7 +75,7 @@ Read [references/context-management.md](references/context-management.md) before
 1. Resolve the exact repository, Issue numbers, order, dependencies, default branch, and current default-branch status. Before creating a worktree, search open and closed PRs plus remote branches for the Issue number, Issue URL, and distinctive title keywords, then inspect every plausible match. If equivalent work is active or a closed unmerged PR already contains the needed implementation, do not create a duplicate; report the evidence and ask the user whether to continue or reuse that work. If it is already merged, verify the Issue state and treat the queue item as already satisfied instead of opening another PR. Record why any other plausible match is not equivalent before proceeding.
 2. Work on one Issue at a time. Do not start Issue N+1 until Issue N is merged, its branches and worktree are cleaned, its top-level task is closed, and the local default branch is updated from its remote tracking branch.
 3. For every Issue, create a **fresh top-level Issue task** (or a fresh isolated orchestrator manager on Hermes) backed by a fresh isolated worktree and project-approved Issue branch (for example, `agent/issue-123`) from the latest clean remote default branch. The task's root agent is the Issue manager; do not create an issue-manager subagent inside it. If the runtime creates the worktree as part of task creation, use that mechanism; otherwise prepare the worktree before starting the task. Never reuse an Issue task for another Issue.
-4. Use [references/issue-manager-prompt.md](references/issue-manager-prompt.md) as the Issue task's initial prompt, filled with the exact repository, Issue, branch, worktree, state-file, frozen runtime snapshot, duplicate-work search evidence, required checks, authorization, and the user's exact review-policy override or `none`.
+4. Allocate a fresh Issue scratch directory with [scripts/scratch.py](scripts/scratch.py) `new` before the first scratch write. Include its absolute path in the assignment. Use [references/issue-manager-prompt.md](references/issue-manager-prompt.md) as the Issue task's initial prompt, filled with the exact repository, Issue, branch, worktree, state-file, frozen runtime snapshot, duplicate-work search evidence, required checks, authorization, and the user's exact review-policy override or `none`.
 5. Wait for the Issue task's evidence-backed completion report. If it needs a user or controller decision, continue the same task after the decision instead of replacing it. Independently verify the merge and cleanup, then close the completed Issue task and verify that its child agents and runtime resources were released. Record that proof with `mark-task-closed` before starting the next Issue. If task closure or cleanup cannot be verified, do not advance the queue.
 6. Report progress at least every 15 minutes and immediately report permissions failures, merge conflicts, failed required checks, ambiguous blocking feedback, or other decisions needing the user. Follow the user-facing communication rules above.
 7. When reminder/automation support is available, declare the delivery scope and start one 15-minute progress heartbeat before the first Issue. Persist its identifier and active/stopped state in the project status mechanism, then stop it and verify removal when the queue finishes or the user stops the program.
@@ -153,6 +158,7 @@ The full-mode single-feedback rule does not require a Copilot timer when it is o
 
 - Merge only when required checks pass, no known valid blocking issue remains, a fresh GitHub query reports zero unresolved review threads, and GitHub permits the merge. Do not bypass branch protection.
 - Ensure the PR body closes the Issue, merge, and independently verify that GitHub reports the Issue closed.
+- For newly assigned scratch directories, follow [scratch storage cleanup](references/scratch-storage.md#successful-completion) and verify the resource report before removing the worktree.
 - Clean up in this order: verify/delete the remote branch, remove the worktree, delete the local branch, then update the local default branch from its remote tracking branch and verify the merged commit is present.
 - Before returning the completion report, verify that the Issue worker and every local reviewer have no active turn; release completed reviewers when supported. The controller closes the completed Issue task after independently verifying this report.
 - Record the merge, Issue-closed proof, and each cleanup proof with the state script; save detailed Issue, PR, commit, check, review, remote-feedback, merge, and cleanup evidence outside the checkout and return the compact structured result from the context contract to the root controller. After closing the task, the controller records the final `mark-task-closed` proof in the same state file.

@@ -8,6 +8,8 @@
 
 将包含 `SKILL.md` 的完整目录安装到当前运行时的技能目录。Codex 可以用 `$skill-installer` 从本仓库安装。
 
+安装时，在技能目录运行 `python scripts/scratch.py setup`，按提示选择本机临时文件目录。若安装器只复制文件，技能会在首次使用时询问。此后复用已保存的选择。更改位置、隔离各轮测试及保留证据的方法见[临时文件管理](references/scratch-storage.md)。
+
 - Python 3.10+、Git、已登录的 GitHub 集成或 `gh`。
 - 目标仓库的测试命令，以及本次 Issue 的提交、PR、合并和清理授权。
 - 选择 TypeSafe Judge 路由时，需要环境变量 `TYPESAFE_API_KEY` 并启用每轮评估；不要把密钥写入提示词或仓库。

@@ -8,6 +8,8 @@ Take named GitHub Issues through implementation, review, PR, merge, and cleanup.
 
 Install the complete directory containing `SKILL.md` into your runtime's skill directory. In Codex, `$skill-installer` can install this repository.
 
+Run `python scripts/scratch.py setup` from the installed directory to choose where temporary files go. It asks once per device. For copy-only installs, the skill asks on first use. See [scratch storage](references/scratch-storage.md) for changing the location, isolating runs and preserving evidence.
+
 - Python 3.10+, Git, and an authenticated GitHub integration or `gh`.
 - The target repository's test commands and authorization for the Issue's commits, PR, merge, and cleanup.
 - Selecting the TypeSafe Judge route requires `TYPESAFE_API_KEY` and enables its per-review assessments. Keep credentials out of prompts and repositories.
